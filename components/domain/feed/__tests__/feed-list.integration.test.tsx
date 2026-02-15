@@ -15,7 +15,7 @@ const mockProfile: UserProfile = {
   name: "테스트",
   gender: "male",
   majorCategory: "engineering",
-  grade: "2",
+  grade: "2학년",
   dormitory: "dongjak",
   otherContact: "",
   contact: "010-0000-0000",
@@ -85,6 +85,10 @@ vi.mock("sonner", () => ({
     error: vi.fn(),
     success: vi.fn(),
   },
+}))
+
+vi.mock("../feed-banner-carousel", () => ({
+  FeedBannerCarousel: () => <div data-testid="feed-banner-carousel" />,
 }))
 
 describe("FeedList 통합 테스트", () => {
