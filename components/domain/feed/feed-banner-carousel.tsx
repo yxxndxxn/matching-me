@@ -31,10 +31,10 @@ export const BANNER_SLIDES = [
   },
   {
     image: dogExcited,
-    imageAlt: "매칭미 마스코트 (찜하기)",
-    title: "찜하기 & 연락처",
-    shortDesc: "마음에 드는 후보는 찜하고, 연락처를 공개받을 수 있어요!",
-    longDesc: "찜해 두었다가 연락처 공개를 요청하면 하루 3회까지 연락처를 확인할 수 있어요!",
+    imageAlt: "매칭미 마스코트",
+    title: "상세 필터로 매칭 조건 확인",
+    shortDesc: "우측 상단의 상세 필터로 내게 맞는 매칭 조건을 확인해 보세요!",
+    longDesc: "우측 상단의 상세 필터로 내게 맞는 매칭 조건을 확인해 보세요!",
   },
 ] as const
 
