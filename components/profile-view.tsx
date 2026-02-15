@@ -23,6 +23,8 @@ import {
   BookOpen,
   AlertCircle,
   RefreshCw,
+  ClipboardList,
+  ExternalLink,
 } from "lucide-react"
 import { getLifestyleTags, getMajorCategoryLabel, getDormitoryLabel, type UserProfile } from "@/lib/types"
 import { ProfileDetailView } from "@/components/domain/profile/profile-detail-view"
@@ -49,6 +51,8 @@ import { toast } from "sonner"
 
 type SubPage = "main" | "editProfile" | "notifications" | "savedRoommates"
 
+const SATISFACTION_SURVEY_URL = "https://forms.gle/cbAbbh5kAGDnMLvZA"
+
 function MenuItem({ icon, label, onClick, badge }: { icon: React.ReactNode; label: string; onClick?: () => void; badge?: number }) {
   return (
     <button onClick={onClick} className="w-full flex items-center h-14 px-4 hover:bg-muted/30 transition-colors">
@@ -59,6 +63,32 @@ function MenuItem({ icon, label, onClick, badge }: { icon: React.ReactNode; labe
       )}
       <ChevronRight className="size-5 text-muted-foreground" />
     </button>
+  )
+}
+
+function MenuItemLink({
+  icon,
+  label,
+  href,
+  external = true,
+}: {
+  icon: React.ReactNode
+  label: string
+  href: string
+  external?: boolean
+}) {
+  return (
+    <a
+      href={href}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
+      className="w-full flex items-center h-14 px-4 hover:bg-muted/30 transition-colors"
+      aria-label={external ? `${label} - 새 탭에서 열기` : label}
+    >
+      <span className="flex items-center justify-center size-6 text-muted-foreground">{icon}</span>
+      <span className="flex-1 text-sm text-foreground text-left ml-3">{label}</span>
+      <ExternalLink className="size-4 text-muted-foreground" aria-hidden />
+    </a>
   )
 }
 
@@ -372,6 +402,8 @@ export function ProfileView({ onLogout }: ProfileViewProps) {
             <MenuItem icon={<User className="size-5" />} label="프로필 수정" onClick={() => setCurrentPage("editProfile")} />
             <div className="h-px bg-border/50 mx-4" />
             <MenuItem icon={<Bell className="size-5" />} label="알림 설정" onClick={() => setCurrentPage("notifications")} />
+            <div className="h-px bg-border/50 mx-4" />
+            <MenuItemLink icon={<ClipboardList className="size-5" />} label="만족도 조사 참여하기" href={SATISFACTION_SURVEY_URL} />
           </div>
           <button onClick={() => void handleLogout()} className="w-full flex items-center justify-center gap-2 h-14 text-destructive hover:bg-destructive/5 rounded-2xl transition-colors border border-border/50 bg-card">
             <LogOut className="size-5" />
