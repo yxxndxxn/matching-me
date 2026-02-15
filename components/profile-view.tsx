@@ -1,5 +1,6 @@
 "use client"
 
+import dynamic from "next/dynamic"
 import React, { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { AnimatePresence, motion } from "framer-motion"
@@ -27,8 +28,18 @@ import {
   ExternalLink,
 } from "lucide-react"
 import { getLifestyleTags, getMajorCategoryLabel, getDormitoryLabel, type UserProfile } from "@/lib/types"
-import { ProfileDetailView } from "@/components/domain/profile/profile-detail-view"
 import { useAuth } from "@/hooks/use-auth"
+
+const ProfileDetailView = dynamic(
+  () =>
+    import("@/components/domain/profile/profile-detail-view").then((m) => ({ default: m.ProfileDetailView })),
+  { ssr: false }
+)
+
+const ProfileEditForm = dynamic(
+  () => import("@/components/profile-edit-form").then((m) => ({ default: m.ProfileEditForm })),
+  { ssr: false }
+)
 import { useProfile } from "@/hooks/use-profile"
 import { useBookmarks } from "@/hooks/use-bookmarks"
 import { useDailyLimitContext } from "@/components/providers/daily-limit-provider"
@@ -36,7 +47,6 @@ import { useContactReveal, type RevealedContact } from "@/hooks/use-contact-reve
 import { useRevealedIds } from "@/hooks/use-revealed-ids"
 import { LoadingState } from "@/components/loading-state"
 import { Button } from "@/components/ui/button"
-import { ProfileEditForm } from "@/components/profile-edit-form"
 import {
   AlertDialog,
   AlertDialogAction,

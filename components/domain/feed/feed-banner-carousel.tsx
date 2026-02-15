@@ -12,7 +12,6 @@ import {
 
 import dogCharacterCrop from "@/app/assets/dog_charactor_crop.png"
 import dogSit from "@/app/assets/dog_sit.png"
-import dogExcited from "@/app/assets/dog_excited.png"
 import dogNervous from "@/app/assets/dog_nervous.png"
 
 /** 배너 캐러셀 슬라이드: 슬라이드마다 이미지·제목·설명·선택적 링크 지정 */
