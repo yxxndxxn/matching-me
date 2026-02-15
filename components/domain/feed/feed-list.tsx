@@ -1,18 +1,37 @@
 "use client"
 
 // Phase 3.7: 피드 로딩·빈 목록·에러 (Skeleton, Empty state, 에러 시 toast) / Phase 3.8: 찜 추가·삭제 피드백 (toast)
+// INP 개선: 배너 캐러셀·프로필 상세는 동적 로딩으로 초기 JS 경량화
 
+import dynamic from "next/dynamic"
 import { useState, useMemo, useEffect } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { FilterBar, type FilterState } from "@/components/domain/feed/filter-bar"
 import { TabMenu } from "@/components/tab-menu"
 import { CandidateCard } from "@/components/domain/feed/candidate-card"
 import { EmptyState } from "@/components/empty-state"
-import { ProfileDetailView } from "@/components/domain/profile/profile-detail-view"
-import { FeedBannerCarousel } from "@/components/domain/feed/feed-banner-carousel"
 import { FeedListSkeleton } from "@/components/domain/feed/feed-list-skeleton"
 import { FeedListError } from "@/components/domain/feed/feed-list-error"
 import { FeedPagination } from "@/components/domain/feed/feed-pagination"
+
+const FeedBannerCarousel = dynamic(
+  () => import("@/components/domain/feed/feed-banner-carousel").then((m) => ({ default: m.FeedBannerCarousel })),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        className="bg-gradient-to-br from-primary/10 via-primary/5 to-background px-4 sm:px-6 pt-14 lg:pt-8 overflow-hidden min-h-[140px] lg:min-h-[152px]"
+        aria-hidden
+      />
+    ),
+  }
+)
+
+const ProfileDetailView = dynamic(
+  () =>
+    import("@/components/domain/profile/profile-detail-view").then((m) => ({ default: m.ProfileDetailView })),
+  { ssr: false }
+)
 import { useMatchingFeed } from "@/hooks/use-matching-feed"
 import { useBookmarks } from "@/hooks/use-bookmarks"
 import { useDailyLimitContext } from "@/components/providers/daily-limit-provider"

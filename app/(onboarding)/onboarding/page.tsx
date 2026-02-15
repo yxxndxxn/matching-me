@@ -1,8 +1,10 @@
 "use client";
 
 // 온보딩 메인: 3단계 완료 시 Server Action → profiles + matching_posts → /dashboard (AI 요약은 백필)
+// 초기 JS 경량화: Onboarding 폼은 동적 로딩
 
-import { Onboarding, type OnboardingFormData } from "@/components/onboarding";
+import dynamic from "next/dynamic";
+import type { OnboardingFormData } from "@/components/onboarding";
 import { completeOnboarding } from "../actions";
 import { createClient } from "@/lib/supabase/client";
 import { hasProfile } from "@/lib/supabase/queries/profiles";
@@ -10,6 +12,20 @@ import { useAuth } from "@/hooks/use-auth";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { Loader2 } from "lucide-react";
+
+const Onboarding = dynamic(
+  () => import("@/components/onboarding").then((m) => ({ default: m.Onboarding })),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="min-h-screen flex flex-col items-center justify-center bg-background px-6">
+        <Loader2 className="size-10 text-primary animate-spin mb-4" aria-hidden />
+        <p className="text-sm text-muted-foreground">준비 중이에요</p>
+      </div>
+    ),
+  }
+);
 
 export default function OnboardingPage() {
   const { user } = useAuth();
