@@ -12,6 +12,7 @@ import { useState } from "react";
 import type { UserProfile } from "@/lib/types";
 import { getDormitoryLabel, getMajorCategoryLabel } from "@/lib/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { MAX_DAILY_REVEALS } from "@/lib/utils/constants";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -43,7 +44,7 @@ export default function BookmarksPage() {
           profile={selectedProfile}
           onBack={() => setSelectedProfile(null)}
           dailyRevealsRemaining={dailyRevealsRemaining}
-          maxDailyReveals={3}
+          maxDailyReveals={MAX_DAILY_REVEALS}
           onRevealContact={handleReveal}
           isRevealed={isRevealed(selectedProfile.id)}
           revealedContact={revealedContacts[String(selectedProfile.id)]}

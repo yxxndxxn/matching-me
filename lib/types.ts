@@ -1,35 +1,16 @@
-// Unified User Profile Type for Matching Me App (from tmp-v0)
+// Unified User Profile Type for Matching Me App
 
 import type { Grade, MatchingPostRow, ProfileRow } from "@/types/database";
+import type { Dormitory, MajorCategory, SleepingHabit } from "@/lib/domain/options";
+import {
+  dormitories,
+  majorCategories,
+  sleepingHabits,
+} from "@/lib/domain/options";
 
-// Major Category options
-export const majorCategories = [
-  { value: "engineering", label: "공학" },
-  { value: "humanities", label: "인문" },
-  { value: "social", label: "사회" },
-  { value: "natural", label: "자연" },
-  { value: "arts", label: "예체능" },
-  { value: "education", label: "교육" },
-] as const
-
-export type MajorCategory = (typeof majorCategories)[number]["value"];
-
-// Dormitory options (학숙구분)
-export const dormitories = [
-  { value: "dongjak", label: "동작관" },
-  { value: "eunpyeong", label: "은평관" },
-] as const
-
-export type Dormitory = (typeof dormitories)[number]["value"];
-
-// Sleeping habit options (잠버릇)
-export const sleepingHabits = [
-  { value: "none", label: "없음" },
-  { value: "grinding", label: "이갈이" },
-  { value: "snoring", label: "코골이" },
-] as const
-
-export type SleepingHabit = (typeof sleepingHabits)[number]["value"];
+// 선택지 단일 소스는 lib/domain/options.ts — 기존 import 경로 유지를 위한 재export
+export { dormitories, grades, majorCategories, sleepingHabits } from "@/lib/domain/options";
+export type { Dormitory, MajorCategory, SleepingHabit } from "@/lib/domain/options";
 
 /**
  * UI용 프로필 타입 (피드 카드·상세 등).
@@ -126,22 +107,3 @@ export function getLifestyleTags(profile: UserProfile): string[] {
   tags.push(profile.smoking ? "흡연" : "비흡연");
   return tags;
 }
-
-export const currentUserProfile: UserProfile = {
-  id: 0,
-  name: "홍길동",
-  gender: "male",
-  majorCategory: "engineering",
-  grade: "3학년",
-  dormitory: "dongjak",
-  otherContact: "",
-  contact: "gildong_hong",
-  chronotype: "night",
-  sleepingHabit: "none",
-  smoking: false,
-  cleanliness: 4,
-  noiseSensitivity: 3,
-  introduction:
-    "안녕하세요! 컴퓨터공학과 3학년 홍길동입니다. 밤에 공부하는 걸 좋아하고, 조용한 환경을 선호해요. 서로 배려하며 지낼 수 있는 룸메이트를 찾고 있습니다.",
-  avatarUrl: "",
-};

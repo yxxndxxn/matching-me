@@ -4,6 +4,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import { useDailyLimit } from "@/hooks/use-daily-limit";
+import { MAX_DAILY_REVEALS } from "@/lib/utils/constants";
 
 type DailyLimitValue = {
   remaining: number;
@@ -12,7 +13,7 @@ type DailyLimitValue = {
 };
 
 const defaultDailyLimit: DailyLimitValue = {
-  remaining: 3,
+  remaining: MAX_DAILY_REVEALS,
   loading: false,
   refetch: () => Promise.resolve(),
 };

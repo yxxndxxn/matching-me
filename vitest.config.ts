@@ -8,5 +8,6 @@ export default defineConfig({
     environment: "jsdom",
     setupFiles: ["./vitest.setup.ts"],
     globals: true,
+    include: ["{app,components,hooks,lib}/**/*.{test,spec}.{ts,tsx}"],
   },
 })

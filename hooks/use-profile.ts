@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/client";
 import { getProfile } from "@/lib/supabase/queries/profiles";
 import { profileRowToUserProfile } from "@/lib/types";
 import type { UserProfile } from "@/lib/types";
+import { IS_PREVIEW_MODE, demoMyProfile } from "@/lib/preview";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "./use-auth";
 
@@ -21,6 +22,11 @@ export function useProfile(): {
   const [error, setError] = useState<Error | null>(null);
 
   const fetchProfile = useCallback(async () => {
+    if (IS_PREVIEW_MODE) {
+      setProfile(demoMyProfile);
+      setLoading(false);
+      return;
+    }
     if (!user?.id) {
       setProfile(null);
       setLoading(true);

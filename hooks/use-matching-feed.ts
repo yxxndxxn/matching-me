@@ -9,6 +9,7 @@ import { feedItemToUserProfile } from "@/lib/types";
 import type { UserProfile } from "@/lib/types";
 import { calculateMatchScore } from "@/lib/matching/calculate-match-score";
 import { getMatchingTags } from "@/lib/matching/get-matching-tags";
+import { IS_PREVIEW_MODE, filterDemoProfiles } from "@/lib/preview";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "./use-auth";
 
@@ -37,6 +38,13 @@ export function useMatchingFeed(filters?: FeedFilters, options?: { fetchAll?: bo
   const prevFiltersKeyRef = useRef(JSON.stringify(filters ?? {}));
 
   const fetchFeed = useCallback(async () => {
+    if (IS_PREVIEW_MODE) {
+      const items = filterDemoProfiles(filters);
+      setProfiles(items);
+      setTotalCount(items.length);
+      setLoading(false);
+      return;
+    }
     if (!user?.id) {
       setProfiles([]);
       setTotalCount(0);

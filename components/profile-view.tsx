@@ -28,6 +28,7 @@ import {
   ExternalLink,
 } from "lucide-react"
 import { getLifestyleTags, getMajorCategoryLabel, getDormitoryLabel, type UserProfile } from "@/lib/types"
+import { MAX_DAILY_REVEALS } from "@/lib/utils/constants"
 import { useAuth } from "@/hooks/use-auth"
 
 const ProfileDetailView = dynamic(
@@ -243,7 +244,7 @@ export function ProfileView({ onLogout }: ProfileViewProps) {
             profile={selectedProfile}
             onBack={handleBackFromProfile}
             dailyRevealsRemaining={dailyRevealsRemaining}
-            maxDailyReveals={3}
+            maxDailyReveals={MAX_DAILY_REVEALS}
             onRevealContact={handleRevealContact}
             isRevealed={isProfileRevealed(selectedProfile.id)}
             revealedContact={revealedContacts[String(selectedProfile.id)]}
@@ -338,7 +339,7 @@ export function ProfileView({ onLogout }: ProfileViewProps) {
             <Eye className="size-5 text-indigo-500" />
             <div>
               <p className="text-sm font-medium text-foreground">오늘 남은 연락처 공개</p>
-              <p className="text-xs text-muted-foreground">{dailyRevealsRemaining}/3회</p>
+              <p className="text-xs text-muted-foreground">{dailyRevealsRemaining}/{MAX_DAILY_REVEALS}회</p>
             </div>
           </div>
         </div>
