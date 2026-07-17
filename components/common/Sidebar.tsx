@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation"
 import { Search, User, Settings, Info } from "lucide-react"
 
 import { cn } from "@/lib/utils/cn"
+import { MAX_DAILY_REVEALS } from "@/lib/utils/constants"
 import { useAuth } from "@/hooks/use-auth"
 import { useDailyLimitContext } from "@/components/providers/daily-limit-provider"
 import { useDashboardNav } from "@/components/providers/dashboard-nav-provider"
@@ -102,7 +103,7 @@ export function Sidebar({ dailyRevealsRemaining: _propRemaining }: SidebarProps)
               내 프로필
             </p>
             <p className="text-xs text-muted-foreground">
-              연락처 공개 {dailyRevealsRemaining}/3
+              연락처 공개 {dailyRevealsRemaining}/{MAX_DAILY_REVEALS}
             </p>
           </div>
         </div>

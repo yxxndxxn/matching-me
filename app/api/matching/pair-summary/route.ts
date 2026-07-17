@@ -9,6 +9,7 @@ import { getMatchingPostById } from "@/lib/supabase/queries/matching-posts";
 import { getPairSummary, upsertPairSummary } from "@/lib/supabase/queries/pair-ai-summaries";
 import { generatePairAiSummary } from "@/lib/ai/matching-summary";
 import { calculateMatchScore } from "@/lib/matching/calculate-match-score";
+import { AI_MATCH_SCORE_THRESHOLD } from "@/lib/utils/constants";
 import { NextResponse } from "next/server";
 
 /** LifePatternInput으로 변환 */
@@ -69,9 +70,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ aiSummary: null });
     }
 
-    // 3. 점수 75점 이상에만 API 호출 (비용 절감)
+    // 3. 임계 점수 이상에만 API 호출 (비용 절감)
     const matchScore = calculateMatchScore(viewerProfile, targetProfile);
-    if (matchScore != null && matchScore < 75) {
+    if (matchScore != null && matchScore < AI_MATCH_SCORE_THRESHOLD) {
       return NextResponse.json({ aiSummary: null });
     }
 

@@ -3,19 +3,22 @@
  * docs/database/supabase-schema.sql 및 docs/database/db-schema.md와 동기화
  */
 
-export type GenderType = "male" | "female";
-export type MajorCategoryType =
-  | "engineering"
-  | "humanities"
-  | "social"
-  | "natural"
-  | "arts"
-  | "education";
-export type DormitoryType = "dongjak" | "eunpyeong";
-export type ChronotypeType = "morning" | "night";
-export type SleepingHabitType = "none" | "grinding" | "snoring";
+import type {
+  Chronotype,
+  Dormitory,
+  Gender,
+  Grade,
+  MajorCategory,
+  SleepingHabit,
+} from "@/lib/domain/options";
 
-export type Grade = "1학년" | "2학년" | "3학년" | "4학년";
+export type GenderType = Gender;
+export type MajorCategoryType = MajorCategory;
+export type DormitoryType = Dormitory;
+export type ChronotypeType = Chronotype;
+export type SleepingHabitType = SleepingHabit;
+
+export type { Grade };
 
 export interface Database {
   public: {

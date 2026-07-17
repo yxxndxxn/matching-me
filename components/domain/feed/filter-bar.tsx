@@ -4,6 +4,11 @@ import { useState } from "react"
 import { SlidersHorizontal, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils/cn"
+import {
+  dormitories as domainDormitories,
+  grades,
+  majorCategories,
+} from "@/lib/domain/options"
 
 interface FilterBarProps {
   onFilterChange?: (filters: FilterState) => void
@@ -17,47 +22,31 @@ export interface FilterState {
   smoking: string
 }
 
-const dormitories = [
-  { label: "전체", value: "all" },
-  { label: "동작관", value: "dongjak" },
-  { label: "은평관", value: "eunpyeong" },
-]
+const ALL_OPTION = { label: "전체", value: "all" }
+
+const dormitoryOptions = [ALL_OPTION, ...domainDormitories]
 
 const detailedFilters: Record<string, { label: string; options: { label: string; value: string }[] }> = {
   gender: {
     label: "성별",
     options: [
-      { label: "전체", value: "all" },
+      ALL_OPTION,
       { label: "남성", value: "male" },
       { label: "여성", value: "female" },
     ],
   },
   majorCategory: {
     label: "계열",
-    options: [
-      { label: "전체", value: "all" },
-      { label: "공학", value: "engineering" },
-      { label: "인문", value: "humanities" },
-      { label: "사회", value: "social" },
-      { label: "자연", value: "natural" },
-      { label: "예체능", value: "arts" },
-      { label: "교육", value: "education" },
-    ],
+    options: [ALL_OPTION, ...majorCategories],
   },
   grade: {
     label: "학년",
-    options: [
-      { label: "전체", value: "all" },
-      { label: "1학년", value: "1학년" },
-      { label: "2학년", value: "2학년" },
-      { label: "3학년", value: "3학년" },
-      { label: "4학년", value: "4학년" },
-    ],
+    options: [ALL_OPTION, ...grades.map((g) => ({ label: g, value: g }))],
   },
   smoking: {
     label: "흡연",
     options: [
-      { label: "전체", value: "all" },
+      ALL_OPTION,
       { label: "비흡연", value: "non-smoker" },
       { label: "흡연", value: "smoker" },
     ],
@@ -117,7 +106,7 @@ export function FilterBar({ onFilterChange }: FilterBarProps) {
       <div className="px-4 sm:px-6 lg:px-6 py-3 border-b border-border/30">
         <div className="flex items-center justify-between gap-2 sm:gap-4 lg:gap-6 max-w-2xl mx-auto lg:max-w-4xl">
           <div className="flex items-center gap-2">
-            {dormitories.map((dorm) => (
+            {dormitoryOptions.map((dorm) => (
               <button
                 key={dorm.value}
                 onClick={() => handleDormitoryChange(dorm.value)}

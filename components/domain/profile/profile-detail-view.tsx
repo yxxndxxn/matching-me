@@ -30,6 +30,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { cn } from "@/lib/utils/cn"
+import { AI_MATCH_SCORE_THRESHOLD, MAX_DAILY_REVEALS } from "@/lib/utils/constants"
 import { toast } from "sonner"
 import type { RevealedContact } from "@/hooks/use-contact-reveal"
 import type { UserProfile } from "@/lib/types"
@@ -84,8 +85,8 @@ function CircularProgress({ value, size = 64 }: { value: number; size?: number }
 export function ProfileDetailView({
   profile,
   onBack,
-  dailyRevealsRemaining = 3,
-  maxDailyReveals = 3,
+  dailyRevealsRemaining = MAX_DAILY_REVEALS,
+  maxDailyReveals = MAX_DAILY_REVEALS,
   onRevealContact,
   isRevealed = false,
   revealedContact,
@@ -231,7 +232,7 @@ export function ProfileDetailView({
               ) : pairAiSummary ? (
                 <p className="text-sm text-foreground leading-relaxed">{pairAiSummary}</p>
               ) : (
-                <p className="text-sm text-muted-foreground">매칭 점수 75점 이상일 때 AI 시너지 요약이 제공됩니다.</p>
+                <p className="text-sm text-muted-foreground">매칭 점수 {AI_MATCH_SCORE_THRESHOLD}점 이상일 때 AI 시너지 요약이 제공됩니다.</p>
               )}
             </div>
           </div>

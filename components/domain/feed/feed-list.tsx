@@ -39,6 +39,7 @@ import { useDashboardNav } from "@/components/providers/dashboard-nav-provider"
 import { useContactReveal, type RevealedContact } from "@/hooks/use-contact-reveal"
 import { useRevealedIds } from "@/hooks/use-revealed-ids"
 import type { UserProfile } from "@/lib/types"
+import { AI_MATCH_SCORE_THRESHOLD, MAX_DAILY_REVEALS } from "@/lib/utils/constants"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 import { ChevronUp } from "lucide-react"
@@ -49,7 +50,6 @@ const tabs = [
 ]
 
 const AI_PAGE_SIZE = 12
-const AI_MATCH_SCORE_THRESHOLD = 75
 
 export function FeedList() {
   const [activeTab, setActiveTab] = useState("all")
@@ -187,7 +187,7 @@ export function FeedList() {
             profile={selectedCandidate}
             onBack={handleBackFromProfile}
             dailyRevealsRemaining={dailyRevealsRemaining}
-            maxDailyReveals={3}
+            maxDailyReveals={MAX_DAILY_REVEALS}
             onRevealContact={handleRevealContact}
             isRevealed={isProfileRevealed(selectedCandidate.id)}
             revealedContact={revealedContacts[String(selectedCandidate.id)]}

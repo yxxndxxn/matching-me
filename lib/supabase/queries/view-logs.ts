@@ -2,8 +2,7 @@
 
 import type { PostgrestError } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
-
-const MAX_DAILY_REVEALS = 3;
+import { MAX_DAILY_REVEALS } from "@/lib/utils/constants";
 
 /**
  * 일일 조회권 남은 횟수 (Phase 2.13)

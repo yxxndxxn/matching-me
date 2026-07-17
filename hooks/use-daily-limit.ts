@@ -4,6 +4,7 @@
 
 import { createClient } from "@/lib/supabase/client";
 import { getRemainingReveals } from "@/lib/supabase/queries/view-logs";
+import { MAX_DAILY_REVEALS } from "@/lib/utils/constants";
 import { useCallback, useEffect, useState } from "react";
 import { useAuth } from "./use-auth";
 
@@ -13,12 +14,12 @@ export function useDailyLimit(): {
   refetch: () => Promise<void>;
 } {
   const { user } = useAuth();
-  const [remaining, setRemaining] = useState(3);
+  const [remaining, setRemaining] = useState(MAX_DAILY_REVEALS);
   const [loading, setLoading] = useState(true);
 
   const fetchRemaining = useCallback(async () => {
     if (!user?.id) {
-      setRemaining(3);
+      setRemaining(MAX_DAILY_REVEALS);
       setLoading(false);
       return;
     }
@@ -28,7 +29,7 @@ export function useDailyLimit(): {
       const { remaining: r } = await getRemainingReveals(supabase, user.id);
       setRemaining(r);
     } catch {
-      setRemaining(3);
+      setRemaining(MAX_DAILY_REVEALS);
     } finally {
       setLoading(false);
     }
