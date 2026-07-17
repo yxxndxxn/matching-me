@@ -1,24 +1,31 @@
 "use client"
 
 // 프로필 수정 폼: 현재 프로필 데이터로 폼 채움 → PUT /api/profile → 저장 후 콜백
+// 필드 UI는 profile-form-fields.tsx 공유 (온보딩 폼과 동일 소스)
 
 import React, { useState, useRef } from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
-import { ChevronLeft, ChevronDown, User, Users, Check, Camera } from "lucide-react"
-import { Input } from "@/components/ui/input"
+import { ChevronLeft, Camera } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Textarea } from "@/components/ui/textarea"
 import { Button } from "@/components/ui/button"
-import { Slider } from "@/components/ui/slider"
-import { Label } from "@/components/ui/label"
-import { cn } from "@/lib/utils/cn"
 import { onboardingFormSchema, type OnboardingFormSchemaType } from "@/lib/utils/onboarding-schema"
-import { majorCategories, dormitories, sleepingHabits, getMajorCategoryLabel, type MajorCategory, type Dormitory, type SleepingHabit } from "@/lib/types"
 import type { UserProfile } from "@/lib/types"
 import { toast } from "sonner"
-
-const grades = ["1학년", "2학년", "3학년", "4학년"] as const
+import {
+  ChronotypeField,
+  ContactField,
+  DormitoryField,
+  GenderField,
+  GradeField,
+  IntroductionField,
+  MajorCategoryField,
+  NameField,
+  OtherContactField,
+  RatingSliderField,
+  SleepingHabitField,
+  SmokingField,
+} from "@/components/domain/profile/profile-form-fields"
 
 interface ProfileEditFormProps {
   profile: UserProfile
@@ -45,7 +52,6 @@ function profileToDefaultValues(profile: UserProfile): Partial<OnboardingFormSch
 }
 
 export function ProfileEditForm({ profile, onSaved, onCancel }: ProfileEditFormProps) {
-  const [showMajorDropdown, setShowMajorDropdown] = useState(false)
   const [saving, setSaving] = useState(false)
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>(profile.avatarUrl)
   const [uploadingAvatar, setUploadingAvatar] = useState(false)
@@ -56,19 +62,7 @@ export function ProfileEditForm({ profile, onSaved, onCancel }: ProfileEditFormP
     defaultValues: profileToDefaultValues(profile),
     mode: "onTouched",
   })
-  const { register, watch, setValue, formState: { errors } } = form
-  const name = watch("name")
-  const gender = watch("gender")
-  const majorCategory = watch("major_category") as MajorCategory | ""
-  const grade = watch("grade")
-  const dormitory = watch("dormitory") as Dormitory | ""
-  const contact = watch("contact")
-  const chronotype = watch("chronotype")
-  const sleepingHabit = watch("sleeping_habit") as SleepingHabit | ""
-  const smoking = watch("smoking")
-  const cleanliness = watch("cleanliness")
-  const noiseSensitivity = watch("noise_sensitivity")
-  const introduction = watch("introduction")
+  const name = form.watch("name")
 
   const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -177,134 +171,27 @@ export function ProfileEditForm({ profile, onSaved, onCancel }: ProfileEditFormP
 
         <section className="space-y-4">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">기본 정보</h2>
-          <div className="space-y-2">
-            <Label htmlFor="edit-name">성명</Label>
-            <Input id="edit-name" placeholder="이름을 입력하세요" {...register("name")} className="h-12 bg-card" />
-            {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
-          </div>
-          <div className="space-y-2">
-            <Label className="text-sm font-medium text-foreground">성별</Label>
-            <div className="grid grid-cols-2 gap-3">
-              <button type="button" onClick={() => setValue("gender", "male")} className={cn("flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200", gender === "male" ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/50")}>
-                <div className={cn("w-12 h-12 rounded-full flex items-center justify-center transition-colors", gender === "male" ? "bg-primary/10" : "bg-muted")}>
-                  <User className={cn("w-6 h-6", gender === "male" ? "text-primary" : "text-muted-foreground")} />
-                </div>
-                <span className={cn("font-medium", gender === "male" ? "text-primary" : "text-foreground")}>남성</span>
-              </button>
-              <button type="button" onClick={() => setValue("gender", "female")} className={cn("flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200", gender === "female" ? "border-primary bg-primary/5" : "border-border bg-card hover:border-primary/50")}>
-                <div className={cn("w-12 h-12 rounded-full flex items-center justify-center transition-colors", gender === "female" ? "bg-primary/10" : "bg-muted")}>
-                  <Users className={cn("w-6 h-6", gender === "female" ? "text-primary" : "text-muted-foreground")} />
-                </div>
-                <span className={cn("font-medium", gender === "female" ? "text-primary" : "text-foreground")}>여성</span>
-              </button>
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label className="text-sm font-medium text-foreground">계열</Label>
-            <div className="relative">
-              <button type="button" onClick={() => setShowMajorDropdown(!showMajorDropdown)} className={cn("w-full h-12 px-4 flex items-center justify-between rounded-lg border bg-card text-left transition-colors", majorCategory ? "text-foreground" : "text-muted-foreground", showMajorDropdown ? "border-primary ring-2 ring-primary/20" : "border-input")}>
-                <span>{majorCategory ? getMajorCategoryLabel(majorCategory) : "계열을 선택하세요"}</span>
-                <ChevronDown className={cn("size-4 text-muted-foreground transition-transform duration-200", showMajorDropdown && "rotate-180")} />
-              </button>
-              {showMajorDropdown && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-card border border-border rounded-xl shadow-lg z-[100] max-h-64 overflow-y-auto">
-                  <div className="py-1">
-                    {majorCategories.map((category) => (
-                      <button key={category.value} type="button" onClick={() => { setValue("major_category", category.value); setShowMajorDropdown(false) }} className={cn("w-full flex items-center justify-between px-4 py-3 text-sm transition-colors", majorCategory === category.value ? "bg-primary/10 text-primary font-medium" : "text-foreground hover:bg-muted")}>
-                        <span>{category.label}</span>
-                        {majorCategory === category.value && <Check className="size-4" />}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label className="text-sm font-medium text-foreground">학년</Label>
-            <div className="grid grid-cols-4 gap-2">
-              {grades.map((g) => (
-                <button key={g} type="button" onClick={() => setValue("grade", g)} className={cn("py-3 px-2 rounded-xl border-2 text-sm font-medium transition-all duration-200", grade === g ? "border-primary bg-primary/5 text-primary" : "border-border bg-card text-foreground hover:border-primary/50")}>
-                  {g}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="space-y-2">
-            <Label className="text-sm font-medium text-foreground">학숙구분</Label>
-            <div className="grid grid-cols-2 gap-3">
-              {dormitories.map((dorm) => (
-                <button key={dorm.value} type="button" onClick={() => setValue("dormitory", dorm.value)} className={cn("py-4 px-4 rounded-xl border-2 text-sm font-medium transition-all duration-200", dormitory === dorm.value ? "border-primary bg-primary/5 text-primary" : "border-border bg-card text-foreground hover:border-primary/50")}>
-                  {dorm.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          <NameField form={form} id="edit-name" />
+          <GenderField form={form} />
+          <MajorCategoryField form={form} />
+          <GradeField form={form} />
+          <DormitoryField form={form} />
         </section>
 
         <section className="space-y-4">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">연락처</h2>
-          <div className="space-y-2">
-            <Label htmlFor="edit-contact">연락처</Label>
-            <Input id="edit-contact" placeholder="카카오톡 ID, 전화번호 등 연락 가능한 수단" {...register("contact")} className="h-12 bg-card" />
-            {errors.contact && <p className="text-xs text-destructive">{errors.contact.message}</p>}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="edit-other_contact">기타 연락처</Label>
-            <Input id="edit-other_contact" placeholder="추가 연락처 (선택)" {...register("other_contact")} className="h-12 bg-card" />
-          </div>
+          <ContactField form={form} id="edit-contact" placeholder="카카오톡 ID, 전화번호 등 연락 가능한 수단" />
+          <OtherContactField form={form} id="edit-other_contact" placeholder="추가 연락처 (선택)" />
         </section>
 
         <section className="space-y-4">
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wide">라이프스타일</h2>
-          <div className="space-y-2">
-            <Label className="text-sm font-medium text-foreground">생활 패턴</Label>
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setValue("chronotype", "morning")} className={cn("py-3 px-4 rounded-xl border-2 text-sm font-medium transition-all duration-200", chronotype === "morning" ? "border-primary bg-primary/5 text-primary" : "border-border bg-card text-foreground hover:border-primary/50")}>아침형</button>
-              <button type="button" onClick={() => setValue("chronotype", "night")} className={cn("py-3 px-4 rounded-xl border-2 text-sm font-medium transition-all duration-200", chronotype === "night" ? "border-primary bg-primary/5 text-primary" : "border-border bg-card text-foreground hover:border-primary/50")}>밤형</button>
-            </div>
-            {errors.chronotype && <p className="text-xs text-destructive">{errors.chronotype.message}</p>}
-          </div>
-          <div className="space-y-2">
-            <Label className="text-sm font-medium text-foreground">잠버릇</Label>
-            <div className="grid grid-cols-3 gap-2">
-              {sleepingHabits.map((habit) => (
-                <button key={habit.value} type="button" onClick={() => setValue("sleeping_habit", habit.value)} className={cn("py-3 px-3 rounded-xl border-2 text-sm font-medium transition-all duration-200", sleepingHabit === habit.value ? "border-primary bg-primary/5 text-primary" : "border-border bg-card text-foreground hover:border-primary/50")}>
-                  {habit.label}
-                </button>
-              ))}
-            </div>
-            {errors.sleeping_habit && <p className="text-xs text-destructive">{errors.sleeping_habit.message}</p>}
-          </div>
-          <div className="space-y-2">
-            <Label className="text-sm font-medium text-foreground">흡연 여부</Label>
-            <div className="grid grid-cols-2 gap-2">
-              <button type="button" onClick={() => setValue("smoking", false)} className={cn("py-3 px-4 rounded-xl border-2 text-sm font-medium transition-all duration-200", smoking === false ? "border-primary bg-primary/5 text-primary" : "border-border bg-card text-foreground hover:border-primary/50")}>비흡연</button>
-              <button type="button" onClick={() => setValue("smoking", true)} className={cn("py-3 px-4 rounded-xl border-2 text-sm font-medium transition-all duration-200", smoking === true ? "border-primary bg-primary/5 text-primary" : "border-border bg-card text-foreground hover:border-primary/50")}>흡연</button>
-            </div>
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label className="text-sm font-medium text-foreground">청결도</Label>
-              <span className="text-sm font-semibold text-primary">{cleanliness}/5</span>
-            </div>
-            <Slider value={[cleanliness]} onValueChange={(v) => setValue("cleanliness", v[0] ?? 3)} min={1} max={5} step={1} className="w-full" />
-            {errors.cleanliness && <p className="text-xs text-destructive">{errors.cleanliness.message}</p>}
-          </div>
-          <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <Label className="text-sm font-medium text-foreground">소음 민감도</Label>
-              <span className="text-sm font-semibold text-primary">{noiseSensitivity}/5</span>
-            </div>
-            <Slider value={[noiseSensitivity]} onValueChange={(v) => setValue("noise_sensitivity", v[0] ?? 3)} min={1} max={5} step={1} className="w-full" />
-            {errors.noise_sensitivity && <p className="text-xs text-destructive">{errors.noise_sensitivity.message}</p>}
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="edit-introduction">자기소개</Label>
-            <Textarea id="edit-introduction" placeholder="자신을 소개해주세요" {...register("introduction")} className="min-h-[120px] bg-card resize-none" maxLength={500} />
-            {errors.introduction && <p className="text-xs text-destructive">{errors.introduction.message}</p>}
-            <p className="text-xs text-muted-foreground text-right">{introduction.length}/500</p>
-          </div>
+          <ChronotypeField form={form} />
+          <SleepingHabitField form={form} />
+          <SmokingField form={form} />
+          <RatingSliderField form={form} name="cleanliness" label="청결도" />
+          <RatingSliderField form={form} name="noise_sensitivity" label="소음 민감도" />
+          <IntroductionField form={form} id="edit-introduction" placeholder="자신을 소개해주세요" />
         </section>
 
         <div className="flex gap-3 pt-4">
