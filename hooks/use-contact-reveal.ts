@@ -3,6 +3,7 @@
 // 연락처 공개 (Phase 2.14): API 호출 → view_logs + daily_limits 갱신 → 남은 횟수 refetch, 응답에 연락처 포함
 
 import { useCallback, useState } from "react";
+import { IS_PREVIEW_MODE } from "@/lib/preview";
 import { useDailyLimitContext } from "@/components/providers/daily-limit-provider";
 
 export interface RevealedContact {
@@ -19,6 +20,9 @@ export function useContactReveal(): {
 
   const reveal = useCallback(
     async (postId: string): Promise<{ success: boolean; error?: string; contact?: RevealedContact }> => {
+      if (IS_PREVIEW_MODE) {
+        return { success: false, error: "미리보기 모드에서는 연락처 공개를 사용할 수 없어요." };
+      }
       setLoading(true);
       try {
         const res = await fetch("/api/matching/reveal-contact", {

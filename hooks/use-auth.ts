@@ -43,8 +43,12 @@ export function useAuth() {
 
   const signOut = useCallback(
     async (redirectTo?: string) => {
-      const supabase = createClient();
-      await supabase.auth.signOut();
+      try {
+        const supabase = createClient();
+        await supabase.auth.signOut();
+      } catch {
+        // 네트워크·서버 오류여도 로컬 세션 기준으로 로그인 화면으로 이동
+      }
       router.push(redirectTo ?? "/login");
       router.refresh();
     },
