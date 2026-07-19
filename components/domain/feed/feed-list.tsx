@@ -36,8 +36,7 @@ import { useMatchingFeed } from "@/hooks/use-matching-feed"
 import { useBookmarks } from "@/hooks/use-bookmarks"
 import { useDailyLimitContext } from "@/components/providers/daily-limit-provider"
 import { useDashboardNav } from "@/components/providers/dashboard-nav-provider"
-import { useContactReveal, type RevealedContact } from "@/hooks/use-contact-reveal"
-import { useRevealedIds } from "@/hooks/use-revealed-ids"
+import { useRevealContactFlow } from "@/hooks/use-reveal-contact-flow"
 import type { UserProfile } from "@/lib/types"
 import { AI_MATCH_SCORE_THRESHOLD, MAX_DAILY_REVEALS } from "@/lib/utils/constants"
 import { Button } from "@/components/ui/button"
@@ -80,10 +79,8 @@ export function FeedList() {
   const [aiPage, setAiPage] = useState(1)
   const { add: addBookmark, remove: removeBookmark, isBookmarked } = useBookmarks()
   const { remaining: dailyRevealsRemaining } = useDailyLimitContext()
-  const { reveal: revealContact } = useContactReveal()
-  const { revealedIds, addRevealedId } = useRevealedIds()
+  const { revealContact, isRevealed, getRevealedContact } = useRevealContactFlow()
   const { registerClearFeedSelection } = useDashboardNav()
-  const [revealedContacts, setRevealedContacts] = useState<Record<string, RevealedContact>>({})
   const [showScrollTop, setShowScrollTop] = useState(false)
 
   useEffect(() => {
@@ -139,21 +136,7 @@ export function FeedList() {
     else toast.success("찜 해제했어요")
   }
 
-  const handleRevealContact = async (profile: UserProfile): Promise<boolean> => {
-    const postId = String(profile.id)
-    const { success, error: err, contact } = await revealContact(postId)
-    if (success) {
-      addRevealedId(postId)
-      if (contact) setRevealedContacts((prev) => ({ ...prev, [postId]: contact }))
-      toast.success("연락처가 공개되었어요.")
-      return true
-    }
-    toast.error(err ?? "연락처 공개에 실패했어요")
-    return false
-  }
-
   const isProfileSaved = (profileId: number | string) => isBookmarked(String(profileId))
-  const isProfileRevealed = (profileId: number | string) => revealedIds.has(String(profileId))
 
   const toggleSave = (profile: UserProfile) => {
     if (isProfileSaved(profile.id)) handleUnsaveProfile(profile.id)
@@ -188,9 +171,9 @@ export function FeedList() {
             onBack={handleBackFromProfile}
             dailyRevealsRemaining={dailyRevealsRemaining}
             maxDailyReveals={MAX_DAILY_REVEALS}
-            onRevealContact={handleRevealContact}
-            isRevealed={isProfileRevealed(selectedCandidate.id)}
-            revealedContact={revealedContacts[String(selectedCandidate.id)]}
+            onRevealContact={revealContact}
+            isRevealed={isRevealed(selectedCandidate.id)}
+            revealedContact={getRevealedContact(selectedCandidate.id)}
           />
         </motion.div>
       </AnimatePresence>

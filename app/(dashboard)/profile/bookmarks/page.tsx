@@ -6,8 +6,7 @@ import { useBookmarks } from "@/hooks/use-bookmarks";
 import { useRouter } from "next/navigation";
 import { ProfileDetailView } from "@/components/domain/profile/profile-detail-view";
 import { useDailyLimitContext } from "@/components/providers/daily-limit-provider";
-import { useContactReveal, type RevealedContact } from "@/hooks/use-contact-reveal";
-import { useRevealedIds } from "@/hooks/use-revealed-ids";
+import { useRevealContactFlow } from "@/hooks/use-reveal-contact-flow";
 import { useState } from "react";
 import type { UserProfile } from "@/lib/types";
 import { getDormitoryLabel, getMajorCategoryLabel } from "@/lib/types";
@@ -20,22 +19,9 @@ export default function BookmarksPage() {
   const router = useRouter();
   const { bookmarks, loading } = useBookmarks();
   const { remaining: dailyRevealsRemaining } = useDailyLimitContext();
-  const { reveal } = useContactReveal();
-  const { revealedIds, addRevealedId } = useRevealedIds();
+  // 기존 동작 유지: 찜 목록에서는 공개 성공·실패 toast를 띄우지 않음
+  const { revealContact, isRevealed, getRevealedContact } = useRevealContactFlow({ notify: false });
   const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(null);
-  const [revealedContacts, setRevealedContacts] = useState<Record<string, RevealedContact>>({});
-
-  const handleReveal = async (p: UserProfile): Promise<boolean> => {
-    const postId = String(p.id);
-    const { success, error: err, contact } = await reveal(postId);
-    if (success) {
-      addRevealedId(postId);
-      if (contact) setRevealedContacts((prev) => ({ ...prev, [postId]: contact }));
-      return true;
-    }
-    return false;
-  };
-  const isRevealed = (id: number | string) => revealedIds.has(String(id));
 
   if (selectedProfile) {
     return (
@@ -45,9 +31,9 @@ export default function BookmarksPage() {
           onBack={() => setSelectedProfile(null)}
           dailyRevealsRemaining={dailyRevealsRemaining}
           maxDailyReveals={MAX_DAILY_REVEALS}
-          onRevealContact={handleReveal}
+          onRevealContact={revealContact}
           isRevealed={isRevealed(selectedProfile.id)}
-          revealedContact={revealedContacts[String(selectedProfile.id)]}
+          revealedContact={getRevealedContact(selectedProfile.id)}
         />
       </div>
     );

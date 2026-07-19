@@ -44,8 +44,7 @@ const ProfileEditForm = dynamic(
 import { useProfile } from "@/hooks/use-profile"
 import { useBookmarks } from "@/hooks/use-bookmarks"
 import { useDailyLimitContext } from "@/components/providers/daily-limit-provider"
-import { useContactReveal, type RevealedContact } from "@/hooks/use-contact-reveal"
-import { useRevealedIds } from "@/hooks/use-revealed-ids"
+import { useRevealContactFlow } from "@/hooks/use-reveal-contact-flow"
 import { LoadingState } from "@/components/loading-state"
 import { Button } from "@/components/ui/button"
 import {
@@ -58,7 +57,6 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { toast } from "sonner"
 
 type SubPage = "main" | "editProfile" | "notifications" | "savedRoommates"
 
@@ -193,9 +191,7 @@ export function ProfileView({ onLogout }: ProfileViewProps) {
   const { profile: profileData, loading: profileLoading, error: profileError, refetch: refetchProfile } = useProfile()
   const { bookmarks: savedProfiles } = useBookmarks()
   const { remaining: dailyRevealsRemaining } = useDailyLimitContext()
-  const { reveal: revealContact } = useContactReveal()
-  const { revealedIds, addRevealedId } = useRevealedIds()
-  const [revealedContacts, setRevealedContacts] = useState<Record<string, RevealedContact>>({})
+  const { revealContact, isRevealed, getRevealedContact } = useRevealContactFlow()
 
   const [currentPage, setCurrentPage] = useState<SubPage>("main")
   const [selectedProfile, setSelectedProfile] = useState<UserProfile | null>(null)
@@ -214,19 +210,6 @@ export function ProfileView({ onLogout }: ProfileViewProps) {
   const currentUserAvatarUrl = profile?.avatarUrl ?? googleAvatarUrl ?? "/placeholder.svg"
   const lifestyleTags = profile ? getLifestyleTags(profile) : []
   const handleLogout = onLogout ?? signOut
-  const handleRevealContact = async (p: UserProfile): Promise<boolean> => {
-    const postId = String(p.id)
-    const { success, error: err, contact } = await revealContact(postId)
-    if (success) {
-      addRevealedId(postId)
-      if (contact) setRevealedContacts((prev) => ({ ...prev, [postId]: contact }))
-      toast.success("연락처가 공개되었어요.")
-      return true
-    }
-    toast.error(err ?? "연락처 공개에 실패했어요")
-    return false
-  }
-  const isProfileRevealed = (profileId: number | string) => revealedIds.has(String(profileId))
   const majorCategoryLabel = profile ? getMajorCategoryLabel(profile.majorCategory) : ""
 
   const handleBack = () => {
@@ -245,9 +228,9 @@ export function ProfileView({ onLogout }: ProfileViewProps) {
             onBack={handleBackFromProfile}
             dailyRevealsRemaining={dailyRevealsRemaining}
             maxDailyReveals={MAX_DAILY_REVEALS}
-            onRevealContact={handleRevealContact}
-            isRevealed={isProfileRevealed(selectedProfile.id)}
-            revealedContact={revealedContacts[String(selectedProfile.id)]}
+            onRevealContact={revealContact}
+            isRevealed={isRevealed(selectedProfile.id)}
+            revealedContact={getRevealedContact(selectedProfile.id)}
           />
         </motion.div>
       </AnimatePresence>
