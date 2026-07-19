@@ -4,8 +4,22 @@ import type { PostgrestError } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, MatchingPostInsert, MatchingPostRow } from "@/types/database";
 import type { ProfileRow } from "@/types/database";
+import {
+  dormitoryValues,
+  genderValues,
+  grades,
+  majorCategoryValues,
+} from "@/lib/domain/options";
 
 type Client = SupabaseClient<Database>;
+
+/** UI에서 온 느슨한 필터 값을 도메인 값 목록으로 검증·좁히기 ("all"·잘못된 값 → undefined) */
+function asOneOf<T extends string>(
+  value: string | undefined,
+  allowed: readonly T[]
+): T | undefined {
+  return allowed.includes(value as T) ? (value as T) : undefined;
+}
 
 export interface FeedFilters {
   dormitory?: string;
@@ -30,24 +44,81 @@ export interface GetMatchingPostsOptions {
   pageSize?: number;
 }
 
-/**
- * 피드 목록 조회 (Phase 2.6) - 소속관 격리
- * RLS: 동일 dormitory & is_active = true만 조회
- * matching_posts + profiles 조인 (두 쿼리로 수행)
- * excludeUserId 가 있으면 해당 사용자의 게시글은 결과에서 제외 (본인 정보가 피드에 나오지 않도록)
- */
 const DEFAULT_PAGE_SIZE = 12;
 
+type GetMatchingPostsResult = {
+  data: FeedItem[];
+  totalCount: number;
+  error: PostgrestError | null;
+};
+
+/** FK 관계 미인식(PGRST200) — profiles FK 마이그레이션이 아직 적용되지 않은 DB */
+function isMissingRelationshipError(error: PostgrestError): boolean {
+  return (
+    error.code === "PGRST200" ||
+    /could not find a relationship/i.test(error.message ?? "")
+  );
+}
+
+/**
+ * 피드 목록 조회 - 소속관 격리 (RLS: 동일 dormitory & is_active = true만 조회)
+ *
+ * 기본 경로: matching_posts ⋈ profiles embed 조인으로 필터·카운트·페이지네이션을
+ * 전부 DB에서 수행 (페이지당 pageSize행만 전송).
+ * 폴백 경로: user_id→profiles FK 마이그레이션
+ * (docs/database/migrations/20260719_120000_matching_posts_profiles_fk_v1.sql)이
+ * 미적용인 DB에서는 기존 방식(전량 조회 후 메모리 필터)으로 자동 전환.
+ */
 export async function getMatchingPosts(
   supabase: Client,
-  options?: FeedFilters | GetMatchingPostsOptions
-): Promise<{ data: FeedItem[]; totalCount: number; error: PostgrestError | null }> {
-  const filters: FeedFilters | undefined =
-    options && "filters" in options ? options.filters : (options as FeedFilters | undefined);
-  const excludeUserId = options && "excludeUserId" in options ? options.excludeUserId : undefined;
-  const page = options && "page" in options && typeof options.page === "number" ? options.page : 1;
-  const pageSize = options && "pageSize" in options && typeof options.pageSize === "number" ? options.pageSize : DEFAULT_PAGE_SIZE;
+  options?: GetMatchingPostsOptions
+): Promise<GetMatchingPostsResult> {
+  const { filters, excludeUserId, page = 1, pageSize = DEFAULT_PAGE_SIZE } = options ?? {};
 
+  let query = supabase
+    .from("matching_posts")
+    .select("*, profiles!inner(*)", { count: "exact" })
+    .eq("is_active", true)
+    .order("created_at", { ascending: false });
+
+  if (excludeUserId) query = query.neq("user_id", excludeUserId);
+
+  const dormitory = asOneOf(filters?.dormitory, dormitoryValues);
+  const gender = asOneOf(filters?.gender, genderValues);
+  const majorCategory = asOneOf(filters?.major_category, majorCategoryValues);
+  const grade = asOneOf(filters?.grade, grades);
+  if (dormitory) query = query.eq("profiles.dormitory", dormitory);
+  if (gender) query = query.eq("profiles.gender", gender);
+  if (majorCategory) query = query.eq("profiles.major_category", majorCategory);
+  if (grade) query = query.eq("profiles.grade", grade);
+  if (filters?.smoking && filters.smoking !== "all")
+    query = query.eq("profiles.smoking", filters.smoking === "smoker");
+
+  const start = (page - 1) * pageSize;
+  const { data, error, count } = await query.range(start, start + pageSize - 1);
+
+  if (error) {
+    if (isMissingRelationshipError(error)) {
+      return getMatchingPostsLegacy(supabase, { filters, excludeUserId, page, pageSize });
+    }
+    return { data: [], totalCount: 0, error };
+  }
+
+  const items: FeedItem[] = (data ?? []).map(({ profiles: profile, ...post }) => ({
+    post,
+    profile,
+  }));
+  return { data: items, totalCount: count ?? 0, error: null };
+}
+
+/**
+ * 레거시 경로: 전량 조회 후 메모리에서 조인·필터·페이지네이션.
+ * FK 마이그레이션이 적용되면 호출되지 않는다. (적용 확인 후 삭제 예정)
+ */
+async function getMatchingPostsLegacy(
+  supabase: Client,
+  { filters, excludeUserId, page = 1, pageSize = DEFAULT_PAGE_SIZE }: GetMatchingPostsOptions
+): Promise<GetMatchingPostsResult> {
   const { data: posts, error: postsError } = await supabase
     .from("matching_posts")
     .select("*")
@@ -99,10 +170,8 @@ export async function getMatchingPosts(
   }
 
   const totalCount = items.length;
-  const start = (page - 1) * pageSize;
-  const paginatedItems = items.slice(start, start + pageSize);
-
-  return { data: paginatedItems, totalCount, error: null };
+  const startIdx = (page - 1) * pageSize;
+  return { data: items.slice(startIdx, startIdx + pageSize), totalCount, error: null };
 }
 
 /**
