@@ -1,13 +1,15 @@
 // pair_ai_summaries 테이블 쿼리 - (viewer, target) 쌍별 AI 요약 캐싱
 
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { PairAiSummaryRow } from "@/types/database";
+import type { Database, PairAiSummaryRow } from "@/types/database";
+
+type Client = SupabaseClient<Database>;
 
 /**
  * 캐시된 쌍별 AI 요약 조회
  */
 export async function getPairSummary(
-  supabase: SupabaseClient,
+  supabase: Client,
   viewerId: string,
   targetPostId: string
 ): Promise<{ data: PairAiSummaryRow | null; error: unknown }> {
@@ -18,7 +20,7 @@ export async function getPairSummary(
     .eq("target_post_id", targetPostId)
     .maybeSingle();
   return {
-    data: (data as PairAiSummaryRow | null) ?? null,
+    data: data ?? null,
     error: error ?? null,
   };
 }
@@ -27,7 +29,7 @@ export async function getPairSummary(
  * 쌍별 AI 요약 저장 (캐시)
  */
 export async function upsertPairSummary(
-  supabase: SupabaseClient,
+  supabase: Client,
   viewerId: string,
   targetPostId: string,
   aiSummary: string

@@ -2,6 +2,7 @@
 // ⚠️ SUPABASE_SERVICE_ROLE_KEY는 절대 클라이언트에 노출하지 마세요.
 
 import { createClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/database";
 
 export function createAdminClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -13,7 +14,7 @@ export function createAdminClient() {
     );
   }
 
-  return createClient(url, serviceRoleKey, {
+  return createClient<Database>(url, serviceRoleKey, {
     auth: {
       persistSession: false,
       autoRefreshToken: false,

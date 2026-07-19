@@ -20,40 +20,82 @@ export type SleepingHabitType = SleepingHabit;
 
 export type { Grade };
 
-export interface Database {
+// supabase-js 제네릭(createClient<Database>)이 요구하는 전체 스키마 형태.
+// Relationships는 PostgREST embed(`select("*, profiles(*)")`) 타입 추론에 사용된다.
+export type Database = {
   public: {
     Tables: {
       profiles: {
         Row: ProfileRow;
         Insert: ProfileInsert;
         Update: ProfileUpdate;
+        Relationships: [];
       };
       matching_posts: {
         Row: MatchingPostRow;
         Insert: MatchingPostInsert;
         Update: MatchingPostUpdate;
+        Relationships: [
+          {
+            foreignKeyName: "matching_posts_user_id_profiles_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       view_logs: {
         Row: ViewLogRow;
         Insert: ViewLogInsert;
         Update: ViewLogUpdate;
+        Relationships: [
+          {
+            foreignKeyName: "view_logs_viewed_post_id_fkey";
+            columns: ["viewed_post_id"];
+            isOneToOne: false;
+            referencedRelation: "matching_posts";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       bookmarks: {
         Row: BookmarkRow;
         Insert: BookmarkInsert;
         Update: BookmarkUpdate;
+        Relationships: [
+          {
+            foreignKeyName: "bookmarks_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "matching_posts";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       daily_limits: {
         Row: DailyLimitRow;
         Insert: DailyLimitInsert;
         Update: DailyLimitUpdate;
+        Relationships: [];
       };
       pair_ai_summaries: {
         Row: PairAiSummaryRow;
         Insert: PairAiSummaryInsert;
         Update: PairAiSummaryUpdate;
+        Relationships: [
+          {
+            foreignKeyName: "pair_ai_summaries_target_post_id_fkey";
+            columns: ["target_post_id"];
+            isOneToOne: false;
+            referencedRelation: "matching_posts";
+            referencedColumns: ["id"];
+          },
+        ];
       };
     };
+    Views: { [_ in never]: never };
+    Functions: { [_ in never]: never };
     Enums: {
       gender_type: GenderType;
       major_category_type: MajorCategoryType;
@@ -61,11 +103,12 @@ export interface Database {
       chronotype_type: ChronotypeType;
       sleeping_habit_type: SleepingHabitType;
     };
+    CompositeTypes: { [_ in never]: never };
   };
 }
 
 // --- profiles (snake_case = DB 컬럼) ---
-export interface ProfileRow {
+export type ProfileRow = {
   id: string;
   name: string;
   gender: GenderType;
@@ -95,7 +138,7 @@ export type ProfileUpdate = Partial<Omit<ProfileRow, "id" | "created_at">> & {
 };
 
 // --- matching_posts ---
-export interface MatchingPostRow {
+export type MatchingPostRow = {
   id: string;
   user_id: string;
   dormitory: DormitoryType;
@@ -119,7 +162,7 @@ export type MatchingPostUpdate = Partial<
 };
 
 // --- view_logs ---
-export interface ViewLogRow {
+export type ViewLogRow = {
   id: string;
   viewer_id: string;
   viewed_post_id: string;
@@ -135,7 +178,7 @@ export type ViewLogInsert = Omit<ViewLogRow, "id" | "viewed_at"> & {
 export type ViewLogUpdate = Partial<Omit<ViewLogRow, "id">>;
 
 // --- bookmarks ---
-export interface BookmarkRow {
+export type BookmarkRow = {
   id: string;
   user_id: string;
   post_id: string;
@@ -150,7 +193,7 @@ export type BookmarkInsert = Omit<BookmarkRow, "id" | "created_at"> & {
 export type BookmarkUpdate = Partial<Omit<BookmarkRow, "id" | "user_id" | "post_id" | "created_at">>;
 
 // --- daily_limits ---
-export interface DailyLimitRow {
+export type DailyLimitRow = {
   id: string;
   user_id: string;
   limit_date: string;
@@ -170,7 +213,7 @@ export type DailyLimitUpdate = Partial<
 };
 
 // --- pair_ai_summaries ---
-export interface PairAiSummaryRow {
+export type PairAiSummaryRow = {
   id: string;
   viewer_id: string;
   target_post_id: string;

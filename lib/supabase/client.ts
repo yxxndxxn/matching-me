@@ -4,8 +4,9 @@
 // 싱글톤: 로그인 버튼 연타/재시도 시 매번 새 인스턴스를 만들지 않아 체감 지연 완화
 
 import { createBrowserClient } from "@supabase/ssr";
+import type { Database } from "@/types/database";
 
-let clientInstance: ReturnType<typeof createBrowserClient> | null = null;
+let clientInstance: ReturnType<typeof createBrowserClient<Database>> | null = null;
 
 export function createClient() {
   if (clientInstance) {
@@ -31,7 +32,7 @@ export function createClient() {
     return fetch(input, { ...init, headers });
   };
 
-  clientInstance = createBrowserClient(url, key, {
+  clientInstance = createBrowserClient<Database>(url, key, {
     global: { fetch: customFetch },
   });
   return clientInstance;

@@ -2,14 +2,17 @@
 
 import type { PostgrestError } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/types/database";
 import { MAX_DAILY_REVEALS } from "@/lib/utils/constants";
+
+type Client = SupabaseClient<Database>;
 
 /**
  * 일일 조회권 남은 횟수 (Phase 2.13)
  * auth.uid() + CURRENT_DATE → daily_limits SELECT → reveals_used → 3 - reveals_used
  */
 export async function getRemainingReveals(
-  supabase: SupabaseClient,
+  supabase: Client,
   userId: string
 ): Promise<{ remaining: number; error: PostgrestError | null }> {
   const today = new Date().toISOString().slice(0, 10);
@@ -22,7 +25,7 @@ export async function getRemainingReveals(
 
   if (error) return { remaining: MAX_DAILY_REVEALS, error };
   if (!data) return { remaining: MAX_DAILY_REVEALS, error: null };
-  const used = (data as { reveals_used: number }).reveals_used ?? 0;
+  const used = data.reveals_used ?? 0;
   return { remaining: Math.max(0, MAX_DAILY_REVEALS - used), error: null };
 }
 
@@ -30,7 +33,7 @@ export async function getRemainingReveals(
  * 이미 해당 글에 대해 연락처를 공개했는지 여부
  */
 export async function hasRevealedContact(
-  supabase: SupabaseClient,
+  supabase: Client,
   viewerId: string,
   viewedPostId: string
 ): Promise<boolean> {
@@ -48,7 +51,7 @@ export async function hasRevealedContact(
  * 현재 사용자가 연락처를 이미 공개한 글 ID 목록 (버튼 숨김·이미 공개 상태 표시용)
  */
 export async function getRevealedPostIds(
-  supabase: SupabaseClient,
+  supabase: Client,
   userId: string
 ): Promise<{ postIds: string[]; error: PostgrestError | null }> {
   const { data, error } = await supabase
@@ -57,7 +60,7 @@ export async function getRevealedPostIds(
     .eq("viewer_id", userId)
     .eq("contact_revealed", true);
   if (error) return { postIds: [], error };
-  const postIds = (data ?? []).map((r) => String((r as { viewed_post_id: string }).viewed_post_id));
+  const postIds = (data ?? []).map((r) => String(r.viewed_post_id));
   return { postIds, error: null };
 }
 
@@ -65,7 +68,7 @@ export async function getRevealedPostIds(
  * 연락처 공개 시 view_logs INSERT (Phase 2.14 - 로그 부분)
  */
 export async function createViewLog(
-  supabase: SupabaseClient,
+  supabase: Client,
   viewerId: string,
   viewedPostId: string,
   contactRevealed: boolean
@@ -83,7 +86,7 @@ export async function createViewLog(
  * ON CONFLICT (user_id, limit_date) DO UPDATE
  */
 export async function incrementRevealsUsed(
-  supabase: SupabaseClient,
+  supabase: Client,
   userId: string
 ): Promise<{ error: PostgrestError | null }> {
   const today = new Date().toISOString().slice(0, 10);

@@ -3,8 +3,11 @@
 import type { PostgrestError } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { BookmarkRow } from "@/types/database";
+import type { Database } from "@/types/database";
 import type { MatchingPostRow } from "@/types/database";
 import type { ProfileRow } from "@/types/database";
+
+type Client = SupabaseClient<Database>;
 
 export interface BookmarkWithPostAndProfile {
   bookmark: BookmarkRow;
@@ -18,7 +21,7 @@ export interface BookmarkWithPostAndProfile {
  * RLS: 본인만 SELECT
  */
 export async function getBookmarks(
-  supabase: SupabaseClient,
+  supabase: Client,
   userId: string
 ): Promise<{ data: BookmarkWithPostAndProfile[]; error: PostgrestError | null }> {
   const { data: bookmarkRows, error } = await supabase
@@ -30,7 +33,7 @@ export async function getBookmarks(
   if (error || !bookmarkRows?.length) return { data: [], error: error ?? null };
 
   const posts = bookmarkRows
-    .map((r) => (r as { matching_posts: MatchingPostRow | null }).matching_posts)
+    .map((r) => r.matching_posts)
     .filter((p): p is MatchingPostRow => p != null);
   const userIds = [...new Set(posts.map((p) => p.user_id))];
 
@@ -39,11 +42,10 @@ export async function getBookmarks(
     .select("*")
     .in("id", userIds);
   const profileMap = new Map<string, ProfileRow>();
-  (profiles ?? []).forEach((p) => profileMap.set(p.id, p as ProfileRow));
+  (profiles ?? []).forEach((p) => profileMap.set(p.id, p));
 
   const items: BookmarkWithPostAndProfile[] = bookmarkRows
-    .map((r) => {
-      const row = r as BookmarkRow & { matching_posts: MatchingPostRow | null };
+    .map((row) => {
       const post = row.matching_posts;
       const profile = post ? profileMap.get(post.user_id) : null;
       if (!post || !profile) return null;
@@ -68,7 +70,7 @@ export async function getBookmarks(
  * UNIQUE(user_id, post_id) → ON CONFLICT DO NOTHING 또는 upsert
  */
 export async function createBookmark(
-  supabase: SupabaseClient,
+  supabase: Client,
   userId: string,
   postId: string
 ): Promise<{ error: PostgrestError | null }> {
@@ -83,7 +85,7 @@ export async function createBookmark(
  * 찜 삭제 (Phase 2.11)
  */
 export async function deleteBookmark(
-  supabase: SupabaseClient,
+  supabase: Client,
   userId: string,
   postId: string
 ): Promise<{ error: PostgrestError | null }> {

@@ -2,8 +2,10 @@
 
 import type { PostgrestError } from "@supabase/supabase-js";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { MatchingPostInsert, MatchingPostRow } from "@/types/database";
+import type { Database, MatchingPostInsert, MatchingPostRow } from "@/types/database";
 import type { ProfileRow } from "@/types/database";
+
+type Client = SupabaseClient<Database>;
 
 export interface FeedFilters {
   dormitory?: string;
@@ -37,7 +39,7 @@ export interface GetMatchingPostsOptions {
 const DEFAULT_PAGE_SIZE = 12;
 
 export async function getMatchingPosts(
-  supabase: SupabaseClient,
+  supabase: Client,
   options?: FeedFilters | GetMatchingPostsOptions
 ): Promise<{ data: FeedItem[]; totalCount: number; error: PostgrestError | null }> {
   const filters: FeedFilters | undefined =
@@ -56,7 +58,7 @@ export async function getMatchingPosts(
     return { data: [], totalCount: 0, error: postsError ?? null };
   }
 
-  let postList = posts as MatchingPostRow[];
+  let postList: MatchingPostRow[] = posts;
   if (excludeUserId) {
     postList = postList.filter((p) => p.user_id !== excludeUserId);
   }
@@ -72,7 +74,7 @@ export async function getMatchingPosts(
 
   if (profilesError) return { data: [], totalCount: 0, error: profilesError };
   const profileMap = new Map<string, ProfileRow>();
-  (profiles ?? []).forEach((p) => profileMap.set(p.id, p as ProfileRow));
+  (profiles ?? []).forEach((p) => profileMap.set(p.id, p));
 
   let items: FeedItem[] = postList
     .map((post) => {
@@ -108,7 +110,7 @@ export async function getMatchingPosts(
  * RLS: 본인만 INSERT
  */
 export async function createMatchingPost(
-  supabase: SupabaseClient,
+  supabase: Client,
   data: MatchingPostInsert
 ): Promise<{ error: PostgrestError | null }> {
   const { error } = await supabase.from("matching_posts").insert(data);
@@ -119,7 +121,7 @@ export async function createMatchingPost(
  * 매칭 게시글 단건 조회 (post id 기준)
  */
 export async function getMatchingPostById(
-  supabase: SupabaseClient,
+  supabase: Client,
   postId: string
 ): Promise<{ data: MatchingPostRow | null; error: PostgrestError | null }> {
   const { data, error } = await supabase
@@ -127,5 +129,5 @@ export async function getMatchingPostById(
     .select("*")
     .eq("id", postId)
     .single();
-  return { data: (data as MatchingPostRow) ?? null, error: error ?? null };
+  return { data: data ?? null, error: error ?? null };
 }
